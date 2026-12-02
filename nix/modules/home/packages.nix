@@ -46,6 +46,7 @@
     bubblewrap
     arduino-ide
     jetbrains.idea
+    vscodium
   ];
 
   xdg.dataFile =
