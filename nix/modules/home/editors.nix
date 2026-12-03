@@ -39,13 +39,9 @@
           "spacer"
         ];
 
-        # show dotfiles in the file picker and file explorer (space f / space e)
-        # helix 25.07 has no separate [editor.file-explorer] section; the
-        # explorer reuses the file-picker settings
         file-picker.hidden = true;
       };
 
-      # vim-style paragraph motions
       keys.normal = {
         "{" = [
           "goto_prev_paragraph"
@@ -107,6 +103,31 @@
         name = "rust";
         auto-format = true;
         language-servers = [ "rust-analyzer" ];
+      }
+
+      # --- Python ---
+      {
+        name = "python";
+        auto-format = true;
+        # ruff formats + lints via LSP; basedpyright handles types/navigation
+        language-servers = [
+          "ruff"
+          "basedpyright"
+        ];
+        roots = [
+          "pyproject.toml"
+          "setup.py"
+          "setup.cfg"
+          "requirements.txt"
+          "uv.lock"
+          "ruff.toml"
+          "pyrightconfig.json"
+          ".venv"
+        ];
+        indent = {
+          tab-width = 4;
+          unit = "    ";
+        };
       }
 
       # --- Java ---
@@ -429,6 +450,38 @@
             parameterHints.enable = true;
             typeHints.enable = true;
             closureReturnTypeHints.enable = "always";
+          };
+        };
+      };
+
+      # --- ruff (Python lint + format) ---
+      ruff = {
+        command = "ruff";
+        args = [ "server" ];
+        config.settings = {
+          lineLength = 88;
+          organizeImports = true;
+          fixAll = true;
+        };
+      };
+
+      # --- basedpyright (Python types) ---
+      basedpyright = {
+        command = "basedpyright-langserver";
+        args = [ "--stdio" ];
+        config.basedpyright = {
+          # leave import sorting to ruff
+          disableOrganizeImports = true;
+          analysis = {
+            typeCheckingMode = "standard";
+            autoImportCompletions = true;
+            diagnosticMode = "openFilesOnly";
+            inlayHints = {
+              variableTypes = true;
+              callArgumentNames = true;
+              functionReturnTypes = true;
+              genericTypes = true;
+            };
           };
         };
       };
